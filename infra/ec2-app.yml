@@ -251,21 +251,33 @@ Resources:
 
           echo "Docker instalado. El CD desplegará los contenedores en el primer push."
 
+  # ── 4. Elastic IP ─────────────────────────────────────────────────────────────
+  ElasticIP:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref AppInstance
+      Tags:
+        - Key: Name
+          Value: !Sub "zoologico-eip-${EnvironmentName}"
+        - Key: Project
+          Value: gestion-zoologico
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Outputs
 # ──────────────────────────────────────────────────────────────────────────────
 Outputs:
 
   PublicIP:
-    Description: Public IP of the EC2 instance.
-    Value: !GetAtt AppInstance.PublicIp
+    Description: Elastic IP fija de la instancia EC2.
+    Value: !Ref ElasticIP
     Export:
       Name: !Sub "${AWS::StackName}-PublicIP"
 
   ZoologicoServiceURL:
     Description: Base URL for zoologico-service.
-    Value: !Sub "http://${AppInstance.PublicIp}:8091"
+    Value: !Sub "http://${ElasticIP}:8091"
 
   MessagingServiceURL:
     Description: Base URL for messaging-service.
-    Value: !Sub "http://${AppInstance.PublicIp}:8092"
+    Value: !Sub "http://${ElasticIP}:8092"
