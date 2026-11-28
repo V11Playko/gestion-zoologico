@@ -159,8 +159,8 @@ build/
 **/.env
 .env
 
-# MCP servers — dependencias locales, nunca al repo
-mcp-servers/**/node_modules/
+# MCP servers — herramienta local, nunca al repo
+mcp-servers/
 
 # Claude Code — configuración local con tokens
 .claude/settings.local.json
