@@ -113,7 +113,7 @@ Resources:
       PubliclyAccessible: true              # needed to connect from a developer machine
       MultiAZ: false                        # Multi-AZ doubles cost; disable for dev
       AutoMinorVersionUpgrade: true
-      BackupRetentionPeriod: 7              # 7 days — Free Tier includes backup storage equal to DB size
+      BackupRetentionPeriod: 0              # Free Tier no permite backups automáticos; usar 0 en dev
       PreferredBackupWindow: "03:00-04:00"
       PreferredMaintenanceWindow: "sun:04:00-sun:05:00"
       DeletionProtection: false             # set to true in production

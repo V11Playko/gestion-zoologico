@@ -223,48 +223,27 @@ Resources:
           systemctl enable docker
           usermod -aG docker ec2-user
 
-          # ── Login to ECR using the instance role ────────────────────────────
-          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-          ECR_BASE="$ACCOUNT_ID.dkr.ecr.${AWS::Region}.amazonaws.com"
+          # ── Escribir .env para que el CD lo use al arrancar contenedores ────
+          cat > /home/ec2-user/.env <<'ENVEOF'
+          DB_URL=${DBUrl}
+          USER=${DBUsername}
+          PASSWORD=${DBPassword}
+          KEYSECRET_SECURITY=${KeySecretSecurity}
+          EXPIRE_MS_SECURITY=${ExpireMsSecurity}
+          AWS_REGION=${AWS::Region}
+          EXCEL_CRON=${ExcelCron}
+          PDF_CRON=${PdfCron}
+          S3_BUCKET_NAME=${S3BucketName}
+          MONGODB_URI=${MongodbUri}
+          EXCEL_QUEUE_URL=${ExcelQueueUrl}
+          EXCEL_DLQ_URL=${ExcelDlqUrl}
+          PDF_QUEUE_URL=${PdfQueueUrl}
+          PDF_DLQ_URL=${PdfDlqUrl}
+          ENVEOF
+          chown ec2-user:ec2-user /home/ec2-user/.env
+          chmod 600 /home/ec2-user/.env
 
-          aws ecr get-login-password --region ${AWS::Region} | \
-            docker login --username AWS --password-stdin "$ECR_BASE"
-
-          # ── Pull images ─────────────────────────────────────────────────────
-          docker pull "$ECR_BASE/gestion-zoologico/zoologico-service:latest"
-          docker pull "$ECR_BASE/gestion-zoologico/messaging-service:latest"
-
-          # ── Run zoologico-service (port 8091) ───────────────────────────────
-          docker run -d \
-            --name zoologico-service \
-            --restart unless-stopped \
-            -p 8091:8091 \
-            -e DB_URL="${DBUrl}" \
-            -e USER="${DBUsername}" \
-            -e PASSWORD="${DBPassword}" \
-            -e KEYSECRET_SECURITY="${KeySecretSecurity}" \
-            -e EXPIRE_MS_SECURITY="${ExpireMsSecurity}" \
-            -e AWS_REGION="${AWS::Region}" \
-            -e EXCEL_CRON="${ExcelCron}" \
-            -e PDF_CRON="${PdfCron}" \
-            -e S3_BUCKET_NAME="${S3BucketName}" \
-            "$ECR_BASE/gestion-zoologico/zoologico-service:latest"
-
-          # ── Run messaging-service (port 8092) ───────────────────────────────
-          docker run -d \
-            --name messaging-service \
-            --restart unless-stopped \
-            -p 8092:8092 \
-            -e MONGODB_URI="${MongodbUri}" \
-            -e KEYSECRET_SECURITY="${KeySecretSecurity}" \
-            -e EXCEL_QUEUE_URL="${ExcelQueueUrl}" \
-            -e EXCEL_DLQ_URL="${ExcelDlqUrl}" \
-            -e PDF_QUEUE_URL="${PdfQueueUrl}" \
-            -e PDF_DLQ_URL="${PdfDlqUrl}" \
-            -e S3_BUCKET_NAME="${S3BucketName}" \
-            "$ECR_BASE/gestion-zoologico/messaging-service:latest"
-
-          echo "Startup complete."
+          echo "Docker instalado. El CD desplegará los contenedores en el primer push."
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Outputs
