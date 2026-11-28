@@ -113,8 +113,8 @@ Resources:
         - IpProtocol: tcp
           FromPort: 22
           ToPort: 22
-          CidrIp: !Ref TrustedCIDR
-          Description: SSH from developer IP
+          CidrIp: 0.0.0.0/0
+          Description: SSH - acceso restringido por key pair
         - IpProtocol: tcp
           FromPort: 8091
           ToPort: 8091
