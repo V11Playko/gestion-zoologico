@@ -9,6 +9,7 @@ import com.playko.zoologico.dto.response.PorcentajeComentariosConRespuestasDto;
 import com.playko.zoologico.entity.Animal;
 import com.playko.zoologico.entity.Comentario;
 import com.playko.zoologico.entity.Usuario;
+import com.playko.zoologico.exception.ErrorGettingMailTokenException;
 import com.playko.zoologico.exception.animal.AnimalNotFoundException;
 import com.playko.zoologico.exception.animal.AnimalSinComentariosException;
 import com.playko.zoologico.exception.comentario.ComentarioAnimalMismatchException;
@@ -300,6 +301,80 @@ class ComentarioServiceTest {
         when(comentarioRepository.findByPadreIsNull()).thenReturn(List.of());
         PorcentajeComentariosConRespuestasDto dto = comentarioService.obtenerPorcentajeComentariosConRespuestas();
         assertThat(dto.getPorcentaje()).isEqualTo("0.0%");
+    }
+
+    @Test
+    void obtenerPorcentajeComentariosConRespuestas_shouldCalculatePorcentaje_whenSomeHaveReplies() {
+        Comentario c1 = new Comentario();
+        c1.setId(1L);
+        c1.setContenido("Padre con respuesta");
+        c1.setFecha(LocalDateTime.now());
+        c1.setAutor(autor);
+
+        Comentario respuesta = new Comentario();
+        respuesta.setId(2L);
+        respuesta.setContenido("Respuesta");
+        c1.setRespuestas(List.of(respuesta));
+
+        Comentario c2 = new Comentario();
+        c2.setId(3L);
+        c2.setContenido("Padre sin respuesta");
+        c2.setFecha(LocalDateTime.now());
+        c2.setAutor(autor);
+        c2.setRespuestas(List.of());
+
+        when(comentarioRepository.findByPadreIsNull()).thenReturn(List.of(c1, c2));
+
+        PorcentajeComentariosConRespuestasDto dto = comentarioService.obtenerPorcentajeComentariosConRespuestas();
+
+        // 1 de 2 con respuesta = 50.0%
+        assertThat(dto.getPorcentaje()).isEqualTo("50.0%");
+    }
+
+    /* ===== obtenerCorreoDelToken — camino de error ===== */
+
+    @Test
+    void agregarComentario_shouldThrow_whenNoAuthentication() {
+        SecurityContextHolder.clearContext(); // sin auth → obtenerCorreoDelToken lanza excepción
+
+        ComentarioRequestDto dto = ComentarioRequestDto.builder()
+                .padreId(null)
+                .animalId(animal.getId())
+                .contenido("Hola")
+                .build();
+
+        when(animalRepository.findById(animal.getId())).thenReturn(Optional.of(animal));
+
+        assertThrows(ErrorGettingMailTokenException.class,
+                () -> comentarioService.agregarComentario(dto));
+    }
+
+    @Test
+    void obtenerMuroDeAnimal_shouldReturnNestedReplies_whenRespuestasNotNull() {
+        Comentario respuesta = new Comentario();
+        respuesta.setId(222L);
+        respuesta.setContenido("Respuesta hija");
+        respuesta.setFecha(LocalDateTime.now());
+        respuesta.setAutor(autor);
+        respuesta.setRespuestas(null);
+
+        Comentario padre = new Comentario();
+        padre.setId(111L);
+        padre.setContenido("Comentario raíz");
+        padre.setFecha(LocalDateTime.now().minusMinutes(5));
+        padre.setAutor(autor);
+        padre.setRespuestas(List.of(respuesta));
+
+        when(animalRepository.findById(animal.getId())).thenReturn(Optional.of(animal));
+        when(comentarioRepository.findByAnimalAndPadreIsNullOrderByFechaAsc(animal))
+                .thenReturn(List.of(padre));
+        when(comentarioRepository.existsByAnimal_Id(animal.getId())).thenReturn(true);
+
+        List<ComentarioResponseDto> res = comentarioService.obtenerMuroDeAnimal(animal.getId());
+
+        assertThat(res).hasSize(1);
+        assertThat(res.get(0).getRespuestas()).hasSize(1);
+        assertThat(res.get(0).getRespuestas().get(0).getContenido()).isEqualTo("Respuesta hija");
     }
 
 }
