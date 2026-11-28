@@ -92,6 +92,12 @@ Parameters:
     Type: String
     Description: SQS URL for the PDF dead-letter queue.
 
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+    Description: Nombre del ambiente (dev o prod). Se usa para distinguir el IAM role entre stacks.
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Resources
 # ──────────────────────────────────────────────────────────────────────────────
@@ -134,7 +140,7 @@ Resources:
   EC2Role:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: zoologico-ec2-role
+      RoleName: !Sub "zoologico-ec2-role-${EnvironmentName}"
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
