@@ -154,3 +154,21 @@ build/
 
 # Logs
 *.log
+
+# Variables de entorno — nunca commitear credenciales
+**/.env
+.env
+
+# MCP servers — herramienta local, nunca al repo
+mcp-servers/
+
+# Claude Code — configuración local con tokens
+.claude/settings.local.json
+
+# Claude Code — archivos de planificación y flujo de trabajo IA
+CLAUDE.md
+CLAUDE-reglas.md
+prompt-generar-hu.md
+docs/historias/
+docs/auditoria/
+docs/contexto-evolucion.md
