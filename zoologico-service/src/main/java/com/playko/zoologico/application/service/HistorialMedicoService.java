@@ -7,7 +7,6 @@ import com.playko.zoologico.application.port.out.IAnimalRepositoryPort;
 import com.playko.zoologico.application.port.out.IHistorialMedicoRepositoryPort;
 import com.playko.zoologico.domain.exception.HistorialMedicoNoEncontradoException;
 import com.playko.zoologico.domain.model.HistorialMedico;
-import com.playko.zoologico.domain.model.TipoEvento;
 import com.playko.zoologico.exception.animal.AnimalNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
