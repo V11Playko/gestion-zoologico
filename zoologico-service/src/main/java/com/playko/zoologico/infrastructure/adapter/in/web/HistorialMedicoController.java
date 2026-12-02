@@ -26,16 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class HistorialMedicoController {
 
-    private final IRegistrarHistorialUseCase registrar;
-    private final IConsultarHistorialUseCase consultar;
-    private final IEliminarHistorialUseCase eliminar;
+    private final IRegistrarHistorialUseCase registrarUseCase;
+    private final IConsultarHistorialUseCase consultarUseCase;
+    private final IEliminarHistorialUseCase eliminarUseCase;
 
-    public HistorialMedicoController(IRegistrarHistorialUseCase registrar,
-                                     IConsultarHistorialUseCase consultar,
-                                     IEliminarHistorialUseCase eliminar) {
-        this.registrar = registrar;
-        this.consultar = consultar;
-        this.eliminar = eliminar;
+    public HistorialMedicoController(IRegistrarHistorialUseCase registrarUseCase,
+                                     IConsultarHistorialUseCase consultarUseCase,
+                                     IEliminarHistorialUseCase eliminarUseCase) {
+        this.registrarUseCase = registrarUseCase;
+        this.consultarUseCase = consultarUseCase;
+        this.eliminarUseCase = eliminarUseCase;
     }
 
     @PostMapping("/animales/{id}/historial")
@@ -43,7 +43,7 @@ public class HistorialMedicoController {
     public ResponseEntity<HistorialMedicoResponse> registrar(
             @PathVariable Long id,
             @Valid @RequestBody RegistrarHistorialRequest request) {
-        HistorialMedico creado = registrar.registrar(id, HistorialMedicoMapper.toDomain(request));
+        HistorialMedico creado = registrarUseCase.registrar(id, HistorialMedicoMapper.toDomain(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(HistorialMedicoMapper.toResponse(creado));
     }
 
@@ -53,7 +53,7 @@ public class HistorialMedicoController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Page<HistorialMedicoResponse> resultado = consultar
+        Page<HistorialMedicoResponse> resultado = consultarUseCase
                 .consultar(id, PageRequest.of(page, size))
                 .map(HistorialMedicoMapper::toResponse);
         return ResponseEntity.ok(resultado);
@@ -62,7 +62,7 @@ public class HistorialMedicoController {
     @DeleteMapping("/historial/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        eliminar.eliminar(id);
+        eliminarUseCase.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 }
