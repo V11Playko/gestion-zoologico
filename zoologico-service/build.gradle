@@ -87,6 +87,12 @@ def jacocoExclusions = [
 		'com/playko/zoologico/configuration/security/WebSecurityConfig*',
 		// Controllers — adaptadores de entrada; lógica real está en los servicios
 		'com/playko/zoologico/controller/**',
+		// Hexagonal — modelos, excepciones e interfaces sin lógica de negocio
+		'com/playko/zoologico/domain/model/**',
+		'com/playko/zoologico/domain/exception/**',
+		'com/playko/zoologico/application/port/**',
+		// Hexagonal — toda la infraestructura: adapters, DTOs, mappers, config, entities, JPA repos
+		'com/playko/zoologico/infrastructure/**',
 ]
 
 jacocoTestReport {

@@ -1,5 +1,6 @@
 package com.playko.zoologico.advice;
 
+import com.playko.zoologico.domain.exception.HistorialMedicoNoEncontradoException;
 import com.playko.zoologico.exception.ErrorGeneratingExcelException;
 import com.playko.zoologico.exception.ErrorGettingMailTokenException;
 import com.playko.zoologico.exception.NoDataFoundException;
@@ -37,6 +38,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import static com.playko.zoologico.constants.ExceptionMessages.HISTORIAL_MEDICO_NOT_FOUND_MESSAGE;
 import static com.playko.zoologico.constants.ExceptionMessages.ANIMAL_NOT_FOUND_MESSAGE;
 import static com.playko.zoologico.constants.ExceptionMessages.ANIMAL_SIN_COMENTARIOS_MESSAGE;
 import static com.playko.zoologico.constants.ExceptionMessages.COMENTARIO_ANIMAL_MISMATCH_MESSAGE;
@@ -241,6 +243,13 @@ public class ControllerAdvisor {
             ErrorGeneratingExcelException errorGeneratingExcelException) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, ERROR_GENERATING_EXCEL_MESSAGE));
+    }
+
+    @ExceptionHandler(HistorialMedicoNoEncontradoException.class)
+    public ResponseEntity<Map<String, String>> handleHistorialMedicoNoEncontradoException(
+            HistorialMedicoNoEncontradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, HISTORIAL_MEDICO_NOT_FOUND_MESSAGE));
     }
 
     @ExceptionHandler(NoComentariosEnFechaException.class)
