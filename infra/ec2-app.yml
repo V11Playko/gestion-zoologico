@@ -230,22 +230,22 @@ Resources:
           usermod -aG docker ec2-user
 
           # ── Escribir .env para que el CD lo use al arrancar contenedores ────
-          cat > /home/ec2-user/.env <<'ENVEOF'
-          DB_URL=${DBUrl}
-          USER=${DBUsername}
-          PASSWORD=${DBPassword}
-          KEYSECRET_SECURITY=${KeySecretSecurity}
-          EXPIRE_MS_SECURITY=${ExpireMsSecurity}
-          AWS_REGION=${AWS::Region}
-          EXCEL_CRON=${ExcelCron}
-          PDF_CRON=${PdfCron}
-          S3_BUCKET_NAME=${S3BucketName}
-          MONGODB_URI=${MongodbUri}
-          EXCEL_QUEUE_URL=${ExcelQueueUrl}
-          EXCEL_DLQ_URL=${ExcelDlqUrl}
-          PDF_QUEUE_URL=${PdfQueueUrl}
-          PDF_DLQ_URL=${PdfDlqUrl}
-          ENVEOF
+          printf '%s\n' \
+            'DB_URL=${DBUrl}' \
+            'USER=${DBUsername}' \
+            'PASSWORD=${DBPassword}' \
+            'KEYSECRET_SECURITY=${KeySecretSecurity}' \
+            'EXPIRE_MS_SECURITY=${ExpireMsSecurity}' \
+            'AWS_REGION=${AWS::Region}' \
+            'EXCEL_CRON=${ExcelCron}' \
+            'PDF_CRON=${PdfCron}' \
+            'S3_BUCKET_NAME=${S3BucketName}' \
+            'MONGODB_URI=${MongodbUri}' \
+            'EXCEL_QUEUE_URL=${ExcelQueueUrl}' \
+            'EXCEL_DLQ_URL=${ExcelDlqUrl}' \
+            'PDF_QUEUE_URL=${PdfQueueUrl}' \
+            'PDF_DLQ_URL=${PdfDlqUrl}' \
+            > /home/ec2-user/.env
           chown ec2-user:ec2-user /home/ec2-user/.env
           chmod 600 /home/ec2-user/.env
 
