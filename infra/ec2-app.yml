@@ -213,7 +213,7 @@ Resources:
       # If your subnet does not auto-assign, move SubnetId here into a NetworkInterface block.
       Tags:
         - Key: Name
-          Value: zoologico-app-server
+          Value: !Sub "zoologico-app-server-${EnvironmentName}"
         - Key: Project
           Value: gestion-zoologico
       UserData:
